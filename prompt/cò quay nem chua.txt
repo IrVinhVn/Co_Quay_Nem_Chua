@@ -1,0 +1,137 @@
+Hãy tạo một game Android native bằng Kotlin và Jetpack Compose (Material 3),
+tên "Cò quay nem chua", phong cách pixel art, cho 2-6 người chơi chung
+một điện thoại.
+
+1. Ý TƯỞNG
+Trên mâm có 6 cái nem chua: 5 nem Thanh Hóa (an toàn) và 1 nem Hà Nội
+(trà trộn). Ai bóc trúng nem Hà Nội thì thua ván đó.
+
+2. LUẬT CHƠI
+- Lưu currentPlayerIndex, nextNemIndex (0-5), hanoiIndex (0-5, ngẫu nhiên).
+- Bóc theo chiều kim đồng hồ, bắt đầu từ vị trí trên cùng (0).
+- Nút "Bóc nem": bóc nem ở nextNemIndex.
+  + Nem Thanh Hóa: nextNemIndex tăng 1, chuyển người kế tiếp.
+  + Nem Hà Nội: người đó thua, kết thúc ván.
+- Xác suất trúng nem Hà Nội = 1/(6 - nextNemIndex).
+- Mỗi người có 2 quyền trợ giúp, mỗi quyền dùng 1 lần mỗi ván:
+  + "Nhường nem": chỉ chuyển lượt, giữ nguyên nextNemIndex và hanoiIndex.
+  + "Xoay lại mâm": đủ 6 nem chưa bóc, nextNemIndex = 0, chọn ngẫu nhiên lại
+    hanoiIndex, vẫn là lượt của người đó.
+- Kết quả được xác định trong ViewModel trước khi chạy hoạt ảnh.
+  Xoay màn hình không làm mất ván, đổi kết quả hay tính lượt hai lần.
+
+3. MÀN HÌNH
+Màn hình 1 - Thiết lập:
+- Mặc định 2 ô tên, có nút thêm (tối đa 6), sửa trực tiếp, xóa được từng
+  người khi còn trên 2 người.
+- Tên tối đa 12 ký tự, không để trống, không trùng. Nút "Bắt đầu".
+
+Màn hình 2 - Chơi:
+- Mâm tròn có 6 cái nem xếp thành vòng, nem sắp bóc có viền sáng.
+- Hiện tên người tới lượt, xác suất, nút "Bóc nem" và 2 nút trợ giúp.
+- Nem đã bóc vẫn nằm trên mâm ở dạng bóc một nửa.
+- Trúng nem Hà Nội: chạy xong hoạt ảnh thì hiện nút "Xem kết quả",
+  người chơi tự bấm.
+
+Màn hình 3 - Kết quả:
+- Tên người thua và một thử thách vui ngẫu nhiên trong 20 thử thách có sẵn,
+  an toàn, lịch sự. Không lặp lại cho đến khi dùng hết 20 thử thách.
+- Bảng số lần bóc trúng nem Hà Nội của từng người.
+- "Chơi tiếp": giữ tên và bảng điểm, người vừa thua đi đầu, mâm mới,
+  mọi người có lại đủ 2 quyền trợ giúp.
+- "Ván mới": xóa tên và bảng điểm, về màn hình 1.
+
+4. HÌNH ẢNH CÁI NEM (rất quan trọng)
+- Chưa bóc: gói kín lá chuối, buộc lạt, có đôi mắt nhỏ ở nửa dưới.
+  Cả 6 cái giống hệt nhau, nem Hà Nội không được có dấu hiệu khác biệt.
+- Khi bóc, CHỈ BÓC MỘT NỬA: lá mở từ đỉnh xuống đến giữa rồi dừng.
+  + Nửa trên: lộ phần nem, hai mép lá đã bóc cụp ra hai bên.
+  + Nửa dưới: vẫn bọc nguyên trong lá chuối và dây lạt, còn đôi mắt.
+  + Không bao giờ bóc hết lá.
+- Nem Thanh Hóa bóc nửa: phần nem hồng rõ nét, thấy tỏi và ớt.
+- Nem Hà Nội bóc nửa: phần nem lộ ra bị CHE MỜ kiểu kiểm duyệt bằng mảng
+  mosaic pixel, không nhìn rõ bên trong.
+  + Mosaic gồm các khối 3x3 pixel, màu ngẫu nhiên trong
+    #C9A9A0, #B8A59A, #D8C4B8, đổi màu nhấp nháy khoảng 5 lần/giây.
+  + Mosaic chỉ phủ phần nem nửa trên. Lá chuối nửa dưới vẫn rõ nét.
+  + Có dấu "???" nhỏ phía trên. Không dùng blur mịn.
+  + Mosaic chỉ xuất hiện từ lúc bóc, không hiện trước đó.
+
+5. ĐỒ HỌA PIXEL
+- Bảng màu: nền #E8F5E0, xanh nhạt #A8D08D, nút #3F7D2F chữ trắng,
+  viền và chữ #1F3D1A, hồng nem #E88B8B, đỏ ớt #D13B3B,
+  hoa rau má #B77BA8, trắng tỏi #FFF8E7.
+- Sprite: nem gói kín, nem Thanh Hóa bóc nửa, nem Hà Nội bóc nửa (24x24);
+  lá rau má tròn khuyết ở cuống, mép khía (16x16); hoa rau má (8x8).
+- Mỗi sprite là List<String>, mỗi ký tự một pixel, tra màu bằng
+  Map<Char, Color>: '.' trong suốt, 'L' lá chuối, 'l' lá sáng, 'T' dây lạt,
+  'N' thịt nem, 'O' ớt, 'W' tỏi, 'R' rau má, 'H' hoa, 'K' viền.
+  Mọi dòng trong một sprite phải dài bằng nhau.
+- Cỡ ô = floor(kích thước nem tính bằng px / 24), tối thiểu 1, dùng chung
+  cho mọi sprite. Tọa độ vẽ làm tròn số nguyên, tắt anti-alias,
+  không gradient, không bóng mờ.
+- Rau má trang trí ở góc và viền, không che chữ và nút.
+- Nút và khung vuông góc, viền dày.
+- Phông VT323 trong res/font, đủ dấu tiếng Việt. Nếu không nhúng được,
+  dùng FontFamily.Monospace in đậm.
+
+6. HOẠT ẢNH - sinh động, màn hình không bao giờ đứng yên hoàn toàn
+- Nền: lá và hoa rau má rơi chậm, đung đưa; rau má ở góc lay theo gió.
+- Nem lúc chờ: nhún nhảy lệch nhịp, thỉnh thoảng chớp mắt.
+- Xoay mâm đầu ván và khi "Xoay lại mâm": 6 nem chạy vòng quanh, nhanh rồi
+  chậm dần khoảng 2 giây, nảy nhẹ khi dừng. Sprite luôn đứng thẳng.
+- Trước khi bóc: nem phóng to theo nấc nguyên của cỡ ô, rung lắc 1 giây;
+  càng ít nem còn lại càng rung mạnh.
+- Bóc nem, 6 khung hình:
+  (1) gói kín, (2) lạt phần trên lỏng ra, (3) đỉnh lá hé mở,
+  (4) lá bóc xuống 1/4, (5) lá bóc xuống giữa, lộ nửa nem,
+  (6) hai mép lá cụp ra hai bên và nảy nhẹ.
+  Khung 1-4 giống hệt nhau ở mọi nem để giữ bí mật đến phút cuối.
+- Trúng nem Thanh Hóa: hiện "Chuẩn nem Thanh Hóa!", nem nhảy vui mừng,
+  hoa rau má bắn ra như pháo giấy, điện thoại rung nhẹ.
+- Trúng nem Hà Nội: màn hình khựng 0,3 giây, mosaic bật lên nhấp nháy,
+  màn hình rung lắc, vài mảnh lá pixel văng ra, chữ "Ơ, nem Hà Nội!"
+  rơi xuống và nảy, điện thoại rung mạnh.
+- Đổi lượt: bảng tên người mới trượt vào. "Nhường nem": mũi tên pixel
+  bay sang tên người kế tiếp.
+- Nút lún xuống khi bấm. Chuyển màn hình bằng hiệu ứng ô vuông pixel.
+- Kết quả: thử thách hiện từng chữ, điểm số nhảy tăng dần.
+- Sprite chạy 10-12 khung/giây, di chuyển mượt. Khóa các nút khi hoạt ảnh
+  đang chạy để tránh bấm đúp.
+
+7. KỸ THUẬT
+- minSdk 24, biên dịch được bằng Android Studio, một module app, một Activity.
+- Rung máy, khai báo quyền VIBRATE, bỏ qua nếu máy không có bộ rung:
+  + API 31+: VibratorManager với VibrationEffect.
+  + API 26-30: Vibrator với VibrationEffect.
+  + API 24-25: Vibrator.vibrate(milliseconds).
+- Cấu trúc: MainActivity.kt, GameViewModel.kt, Sprites.kt, Challenges.kt
+  (Kotlin object, không dùng JSON), VibrationHelper.kt, ui/SetupScreen.kt,
+  ui/GameScreen.kt, ui/ResultScreen.kt, ui/PixelComponents.kt,
+  cùng các file Gradle.
+- Chạy offline, không đăng nhập, không dùng API key.
+
+8. NỘI DUNG
+- Toàn bộ tiếng Việt, giọng đùa nhẹ nhàng, không chê bai người vùng nào.
+- Không có súng, đạn, máu. Không cá cược, không tiền.
+- Tạo README.md giới thiệu game, ý tưởng, luật chơi, chức năng chính và
+  tác giả: Hoàng Công Vinh - MSSV K235480106100 - Lớp 59KMT.
+
+9. ĐIỀU CHỈNH CUỐI (nếu khác các phần trên thì theo phần này)
+- Phông chữ: dùng FontFamily.Monospace in đậm. Không tham chiếu tới file
+  phông nào không có thật trong res/font.
+- Bóc nem Hà Nội: mosaic phủ phần nem ngay từ khung 5, khi nem vừa lộ ra.
+  Không khung hình nào để lộ rõ phần nem Hà Nội. Sau khung 6 màn hình mới
+  khựng 0,3 giây, rồi rung lắc và hiện chữ.
+- Mosaic đổi màu tối đa 3 lần/giây. Không chớp sáng toàn màn hình.
+- Sau khi dùng "Xoay lại mâm", người đó bắt buộc phải bóc, nút "Nhường nem"
+  bị khóa đến hết lượt đó. Quyền đã dùng thì nút mờ đi, không bấm được.
+- Khóa màn hình dọc. Trạng thái ván chơi vẫn lưu trong ViewModel.
+- Nút Back ở màn hình chơi: hỏi "Thoát ván này?" với 2 nút "Ở lại" và "Thoát".
+  Ở màn hình kết quả: quay về màn hình 1.
+- Luôn dùng bảng màu đã cho, không dùng dynamic color, không đổi theo
+  chế độ tối của máy.
+- Nội dung không bị thanh trạng thái, thanh điều hướng hoặc bàn phím che.
+  Màn hình nhỏ vẫn thấy đủ các nút, nếu thiếu chỗ thì cho cuộn.
+- Mắt của nem dùng ký tự 'K', khi chớp mắt thì đổi thành một vạch ngang.
+- Trước khi kết thúc, tự build dự án và sửa hết lỗi biên dịch.

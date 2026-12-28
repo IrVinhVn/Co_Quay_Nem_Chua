@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nem_bg">#E8F5E0</color>
+    <color name="nem_surface_green">#A8D08D</color>
+    <color name="nem_button_green">#3F7D2F</color>
+    <color name="nem_ink">#1F3D1A</color>
+    <color name="nem_pink">#E88B8B</color>
+    <color name="nem_chili">#D13B3B</color>
+    <color name="nem_flower">#B77BA8</color>
+    <color name="nem_garlic">#FFF8E7</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

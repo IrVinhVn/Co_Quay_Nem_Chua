@@ -1,0 +1,6 @@
+{
+  "name": "Cò quay nem chua",
+  "description": "Trò chơi pixel art vui nhộn cho 2-6 người chơi chung điện thoại: bóc nem chua trên mâm, tránh nem Hà Nội trà trộn.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
