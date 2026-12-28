@@ -1,0 +1,18 @@
+9. ĐIỀU CHỈNH CUỐI (nếu khác các phần trên thì theo phần này)
+- Phông chữ: dùng FontFamily.Monospace in đậm. Không tham chiếu tới file
+  phông nào không có thật trong res/font.
+- Bóc nem Hà Nội: mosaic phủ phần nem ngay từ khung 5, khi nem vừa lộ ra.
+  Không khung hình nào để lộ rõ phần nem Hà Nội. Sau khung 6 màn hình mới
+  khựng 0,3 giây, rồi rung lắc và hiện chữ.
+- Mosaic đổi màu tối đa 3 lần/giây. Không chớp sáng toàn màn hình.
+- Sau khi dùng "Xoay lại mâm", người đó bắt buộc phải bóc, nút "Nhường nem"
+  bị khóa đến hết lượt đó. Quyền đã dùng thì nút mờ đi, không bấm được.
+- Khóa màn hình dọc. Trạng thái ván chơi vẫn lưu trong ViewModel.
+- Nút Back ở màn hình chơi: hỏi "Thoát ván này?" với 2 nút "Ở lại" và "Thoát".
+  Ở màn hình kết quả: quay về màn hình 1.
+- Luôn dùng bảng màu đã cho, không dùng dynamic color, không đổi theo
+  chế độ tối của máy.
+- Nội dung không bị thanh trạng thái, thanh điều hướng hoặc bàn phím che.
+  Màn hình nhỏ vẫn thấy đủ các nút, nếu thiếu chỗ thì cho cuộn.
+- Mắt của nem dùng ký tự 'K', khi chớp mắt thì đổi thành một vạch ngang.
+- Trước khi kết thúc, tự build dự án và sửa hết lỗi biên dịch.

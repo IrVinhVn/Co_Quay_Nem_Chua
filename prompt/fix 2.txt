@@ -1,0 +1,10 @@
+Giữ nguyên luật chơi, hoạt ảnh và các chức năng. Chỉ sửa giao diện:
+1. Tăng cỡ chữ ở màn hình chơi: tên người chơi 28sp, tỉ lệ và số nem còn lại
+   16sp, nút "Bóc nem" 22sp, hai nút trợ giúp 16sp, dòng phụ 14sp.
+   Nếu thiếu chỗ thì xếp "Tỉ lệ" và "Còn lại" thành 2 dòng, không cắt chữ.
+2. Tận dụng khoảng trống phía dưới: mâm to gần hết chiều ngang, các nút
+   cao hơn, bố cục giãn đều theo chiều dọc.
+3. Kéo 6 nem vào trong lòng mâm, không cái nào đè lên viền.
+4. Vẽ lại lá rau má: phiến lá tròn, khuyết hình chữ V ở cuống, mép khía tròn,
+   gân tỏa ra từ cuống, cuống dài mảnh và cong. Không giống cái cây.
+Build lại và sửa hết lỗi biên dịch.

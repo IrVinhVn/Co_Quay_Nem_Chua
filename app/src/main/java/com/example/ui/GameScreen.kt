@@ -183,9 +183,8 @@ fun GameScreen(
     val canPeel = uiState.phase == RoundPhase.IDLE
     val canSkip = uiState.phase == RoundPhase.IDLE &&
         currentPlayer?.usedSkip == false &&
-        !uiState.mustPeelThisTurn
-    val canShuffle = uiState.phase == RoundPhase.IDLE &&
-        currentPlayer?.usedShuffle == false
+        !uiState.isLastNem
+    val canShuffle = uiState.phase == RoundPhase.IDLE
 
     BoxWithConstraints(
         modifier = modifier
@@ -441,8 +440,15 @@ fun GameScreen(
                         0f
                     }
 
+                    // Các nem còn trên mâm luôn dàn đều thành vòng tròn, cái đầu tiên ở vị trí trên cùng
+                    val visibleNems = (0..5).filter { uiState.nemStates.getOrNull(it) != NemState.REMOVED }
+                    fun slotAngle(idx: Int): Float {
+                        val slot = visibleNems.indexOf(idx).coerceAtLeast(0)
+                        return (-PI / 2.0 + slot * (2.0 * PI / visibleNems.size.coerceAtLeast(1))).toFloat()
+                    }
+
                     // Vẽ các nem thường trước, nem đang bóc / sắp bóc vẽ sau để luôn nổi trên cùng
-                    val drawOrder = (0..5).sortedBy { idx ->
+                    val drawOrder = visibleNems.sortedBy { idx ->
                         when (idx) {
                             uiState.peelingNemIndex -> 2
                             uiState.nextNemIndex -> 1
@@ -451,7 +457,7 @@ fun GameScreen(
                     }
 
                     for (idx in drawOrder) {
-                        val baseAngle = (-PI / 2.0 + idx * (2.0 * PI / 6.0)).toFloat() + spinOffsetAngle
+                        val baseAngle = slotAngle(idx) + spinOffsetAngle
                         val slotCenterX = centerX + (cos(baseAngle) * orbitRadius).roundToInt()
                         val slotCenterY = centerY + (sin(baseAngle) * orbitRadius).roundToInt()
 
@@ -589,7 +595,7 @@ fun GameScreen(
                     if (safeBurstProgress.value < 1f) {
                         val p = safeBurstProgress.value
                         val originIdx = uiState.peelingNemIndex.takeIf { it in 0..5 } ?: uiState.nextNemIndex
-                        val a = (-PI / 2.0 + originIdx * (2.0 * PI / 6.0)).toFloat()
+                        val a = slotAngle(originIdx)
                         val ox = centerX + cos(a) * orbitRadius
                         val oy = centerY + sin(a) * orbitRadius
                         val burstCell = max(2, baseCell)
@@ -612,7 +618,7 @@ fun GameScreen(
                     if (hanoiBurstProgress.value < 1f) {
                         val p = hanoiBurstProgress.value
                         val originIdx = uiState.peelingNemIndex.takeIf { it in 0..5 } ?: uiState.hanoiIndex
-                        val a = (-PI / 2.0 + originIdx * (2.0 * PI / 6.0)).toFloat()
+                        val a = slotAngle(originIdx)
                         val ox = centerX + cos(a) * orbitRadius
                         val oy = centerY + sin(a) * orbitRadius
                         val shard = max(3, baseCell * 2)
@@ -676,7 +682,7 @@ fun GameScreen(
                     ) {
                         val skipSubtitle = when {
                             currentPlayer?.usedSkip == true -> "Đã dùng"
-                            uiState.mustPeelThisTurn -> "Phải bóc!"
+                            uiState.isLastNem -> "Phải bóc!"
                             else -> "1 lần/ván"
                         }
                         PixelButton(
@@ -696,10 +702,9 @@ fun GameScreen(
                             modifier = Modifier.weight(1f),
                         )
 
-                        val shuffleSubtitle = if (currentPlayer?.usedShuffle == true) "Đã dùng" else "1 lần/ván"
                         PixelButton(
                             text = stringResource(R.string.game_btn_shuffle),
-                            subtitle = shuffleSubtitle,
+                            subtitle = "Không giới hạn",
                             onClick = onShuffle,
                             enabled = canShuffle,
                             backgroundColor = NemLightGreen,
@@ -712,19 +717,6 @@ fun GameScreen(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                             tag = "shuffle_plate_button",
                             modifier = Modifier.weight(1f),
-                        )
-                    }
-
-                    if (uiState.mustPeelThisTurn && uiState.phase == RoundPhase.IDLE) {
-                        Text(
-                            text = stringResource(R.string.game_must_peel_hint),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp,
-                                color = NemChiliRed,
-                            ),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }

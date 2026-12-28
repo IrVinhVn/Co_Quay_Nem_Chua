@@ -19,11 +19,10 @@
     <string name="game_btn_see_result">Xem kết quả</string>
     <string name="game_msg_thanh_hoa">Chuẩn nem Thanh Hóa!</string>
     <string name="game_msg_hanoi">Ơ, nem Hà Nội!</string>
-    <string name="game_msg_shuffled">Đã xoay lại mâm! Phải bóc nhé!</string>
+    <string name="game_msg_shuffled">Đã xoay lại mâm!</string>
     <string name="game_msg_skipped">Đã nhường nem cho %1$s!</string>
     <string name="game_msg_spinning">Đang xoay mâm nem…</string>
     <string name="game_msg_peeling">Đang bóc lá chuối…</string>
-    <string name="game_must_peel_hint">Đã xoay mâm — lượt này phải bóc!</string>
     <string name="game_exit_title">Thoát ván này?</string>
     <string name="game_exit_stay">Ở lại</string>
     <string name="game_exit_confirm">Thoát</string>

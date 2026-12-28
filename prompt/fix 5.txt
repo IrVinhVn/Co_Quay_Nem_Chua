@@ -1,0 +1,16 @@
+Giữ nguyên mọi phần khác. Chỉ sửa lớp che mờ của nem Hà Nội, áp dụng ở cả
+mâm, màn chuyển cảnh và màn hình kết quả:
+
+- Lớp che phải vừa khớp hình cái nem, không phải khối vuông hay chữ nhật.
+- Dùng đúng hình dáng phần nem lộ ra của sprite nem Thanh Hóa bóc nửa làm
+  khuôn: chỉ tô mosaic lên các pixel thuộc phần nem (ký tự 'N', 'O', 'W').
+  Không vẽ mosaic lên pixel trong suốt, viền, lá chuối hoặc dây lạt.
+- Bỏ quy định cũ "tràn ra ngoài 1 pixel" và "che cả viền".
+- Giữ viền đậm 'K' bao quanh phần nem, đỉnh nem bo tròn như nem Thanh Hóa.
+  Hai loại nem phải có đường bao ngoài giống hệt nhau.
+- Màu vẫn chia theo khối 4x4 pixel, nhưng khối nào vượt ra ngoài phần nem
+  thì cắt bỏ phần thừa theo từng pixel.
+- Giữ nguyên 3 màu #CDBDB3, #C4B4AA, #D5C7BE và tốc độ nhấp nháy.
+  Vẫn không thấy màu hồng, tỏi hay ớt.
+
+Build lại và sửa hết lỗi biên dịch.

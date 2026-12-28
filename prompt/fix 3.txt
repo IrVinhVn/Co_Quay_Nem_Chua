@@ -1,0 +1,8 @@
+Giữ nguyên luật chơi, hoạt ảnh và các màn hình khác. Chỉ sửa màn hình kết quả:
+1. Tăng cỡ chữ: "Người bóc trúng nem Hà Nội" 16sp, tên người thua 32sp,
+   thử thách 20sp, bảng điểm 18sp, hai nút 18sp.
+2. Phóng to hình nem bóc nửa lên gấp đôi, theo nấc nguyên của cỡ ô.
+3. Đổi "(Đi đầu)" thành "Đi đầu ván sau", 14sp, màu #1F3D1A cho dễ đọc.
+4. Giãn các khung đều theo chiều dọc để bớt khoảng trống phía dưới.
+   Với 6 người chơi, bảng điểm vẫn cuộn được và không che hai nút.
+Build lại và sửa hết lỗi biên dịch.

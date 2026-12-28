@@ -1,0 +1,46 @@
+Giữ nguyên luật chơi và các chức năng khác. Thêm và sửa 6 mục sau:
+
+MỤC 1-4 CHỈ ÁP DỤNG CHO MÀN HÌNH KẾT QUẢ, không đổi màn hình chơi:
+1. Tăng cỡ chữ: "Người bóc trúng nem Hà Nội" 16sp, tên người thua 32sp,
+   thử thách 20sp, bảng điểm 18sp, hai nút 18sp.
+2. Phóng to hình nem bóc nửa ở khung người thua lên gấp đôi, theo nấc nguyên
+   của cỡ ô. Không đổi cỡ nem trên mâm.
+3. Đổi "(Đi đầu)" thành "Đi đầu ván sau", 14sp, màu #1F3D1A cho dễ đọc.
+4. Giãn các khung đều theo chiều dọc để bớt khoảng trống phía dưới.
+   Với 6 người chơi, bảng điểm vẫn cuộn được và không che hai nút.
+
+MỤC 5-6 ÁP DỤNG CHO TOÀN BỘ GAME:
+5. MÀN CHUYỂN CẢNH
+- Chạy khi bấm nút chuyển sang màn hình khác: "Bắt đầu", "Xem kết quả",
+  "Chơi tiếp", "Ván mới", "Thoát". Thay cho hiệu ứng chuyển cảnh cũ.
+  Không chạy khi bấm "Bóc nem", "Nhường nem", "Xoay lại mâm".
+- Trình tự, tổng cộng khoảng 1,2 giây:
+  + Các ô vuông pixel màu 
+#3F7D2F phủ kín màn hình từ giữa ra (0,3 giây).
+  + Nem bóc nửa hiện ở chính giữa, to khoảng 1/2 chiều ngang màn hình,
+    nảy lên một nhịp rồi lắc nhẹ (0,6 giây).
+  + Các ô vuông mở ra từ giữa, lộ màn hình mới (0,3 giây).
+- Để nem nổi bật trên nền xanh: phía sau có hình tròn pixel màu 
+#A8D08D,
+  quanh nem có viền sáng 
+#FFF8E7 dày 1 ô pixel, vài lá và hoa rau má
+  bay quanh.
+- 75% là nem Thanh Hóa, 25% là nem Hà Nội bị che mờ, chọn ngẫu nhiên mỗi lần.
+  Việc chọn này độc lập hoàn toàn với hanoiIndex, không gợi ý kết quả ván chơi.
+- Không có bất kỳ chữ nào trên màn chuyển cảnh, kể cả tên nem và "???".
+- Phóng to theo nấc nguyên của cỡ ô, giữ pixel sắc nét.
+- Đổi màn hình lúc nền xanh đã phủ kín. Khóa mọi nút trong lúc chuyển cảnh,
+  bấm nhiều lần cũng chỉ chuyển một lần.
+
+NEM HÀ NỘI MỜ HƠN, áp dụng ở mọi nơi có nem Hà Nội
+Tăng khối mosaic từ 3x3 lên 4x4 pixel.
+Chỉ dùng 3 màu gần giống nhau:
+#CDBDB3,
+#C4B4AA,
+#D5C7BE.
+Phủ kín toàn bộ phần nem lộ ra, che cả viền của phần nem và tràn ra ngoài
+1 pixel. Không thấy màu hồng, tỏi, ớt hay đường nét bên trong.
+Nhấp nháy chậm, tối đa 2 lần/giây.
+Nửa dưới bọc lá chuối và đôi mắt vẫn rõ nét.
+
+Build lại và sửa hết lỗi biên dịch.

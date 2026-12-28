@@ -21,6 +21,7 @@ enum class NemState {
     WRAPPED,
     THANH_HOA_PEELED,
     HANOI_PEELED,
+    REMOVED,           // Đã bóc và biến mất khỏi mâm sau khi "Xoay lại mâm"
 }
 
 enum class RoundPhase {
@@ -39,7 +40,6 @@ data class Player(
     val name: String,
     val hanoiHits: Int = 0,
     val usedSkip: Boolean = false,
-    val usedShuffle: Boolean = false,
 )
 
 data class SetupUiState(
@@ -71,7 +71,6 @@ data class GameUiState(
     val peelingNemIndex: Int = -1,
     val peelFrame: Int = 0,            // 0..5 (tương ứng khung hình 1..6)
     val pendingIsHanoi: Boolean = false,
-    val mustPeelThisTurn: Boolean = false, // Sau khi dùng "Xoay lại mâm", khóa nút "Nhường nem" đến hết lượt đó
     val spinToken: Int = 0,
     val spinProgress: Float = 0f,      // 0..1 dùng để quay 6 nem quanh mâm
     val statusBanner: String = "",
@@ -91,6 +90,10 @@ data class GameUiState(
 
     val remainingNem: Int
         get() = (6 - nextNemIndex).coerceAtLeast(1)
+
+    // Cái nem cuối chắc chắn là nem Hà Nội: bắt buộc bóc, không được nhường
+    val isLastNem: Boolean
+        get() = remainingNem == 1
 
     val chanceText: String
         get() = "1/$remainingNem"
@@ -190,7 +193,6 @@ class GameViewModel : ViewModel() {
                 peelingNemIndex = -1,
                 peelFrame = 0,
                 pendingIsHanoi = false,
-                mustPeelThisTurn = false,
                 spinToken = it.spinToken + 1,
                 spinProgress = 0f,
                 statusBanner = "Đang xoay mâm nem…",
@@ -311,7 +313,6 @@ class GameViewModel : ViewModel() {
                         nextNemIndex = nextNem,
                         peelingNemIndex = -1,
                         peelFrame = 0,
-                        mustPeelThisTurn = false,
                         phase = RoundPhase.IDLE,
                         statusBanner = "",
                         turnSlideToken = s.turnSlideToken + 1,
@@ -325,7 +326,7 @@ class GameViewModel : ViewModel() {
         val state = _uiState.value
         if (state.screen != AppScreen.GAME || state.phase != RoundPhase.IDLE) return
         val current = state.currentPlayer ?: return
-        if (current.usedSkip || state.mustPeelThisTurn) return
+        if (current.usedSkip || state.isLastNem) return
 
         val nextPlayerIndex = (state.currentPlayerIndex + 1) % state.players.size
         val nextName = state.players.getOrNull(nextPlayerIndex)?.name ?: ""
@@ -352,7 +353,6 @@ class GameViewModel : ViewModel() {
             _uiState.update { s ->
                 s.copy(
                     currentPlayerIndex = nextPlayerIndex,
-                    mustPeelThisTurn = false,
                     phase = RoundPhase.IDLE,
                     statusBanner = "",
                     turnSlideToken = s.turnSlideToken + 1,
@@ -364,23 +364,17 @@ class GameViewModel : ViewModel() {
     fun useShuffle() {
         val state = _uiState.value
         if (state.screen != AppScreen.GAME || state.phase != RoundPhase.IDLE) return
-        val current = state.currentPlayer ?: return
-        if (current.usedShuffle) return
 
-        // Reset đủ 6 nem chưa bóc, nextNemIndex = 0, random lại hanoiIndex, giữ nguyên lượt, khóa Nhường nem đến hết lượt
-        val newHanoi = random.nextInt(6)
+        // Không giới hạn số lần. Nem đã bóc biến mất khỏi mâm, số nem còn lại không đổi
+        // (3/6 vẫn là 3/6), giữ nguyên lượt,
+        // chỉ chọn ngẫu nhiên lại nem Hà Nội trong số các nem chưa bóc.
+        val newHanoi = random.nextInt(state.nextNemIndex, 6)
         _uiState.update { s ->
-            val updatedPlayers = s.players.mapIndexed { i, p ->
-                if (i == s.currentPlayerIndex) p.copy(usedShuffle = true) else p
-            }
             s.copy(
-                players = updatedPlayers,
-                nextNemIndex = 0,
                 hanoiIndex = newHanoi,
-                nemStates = List(6) { NemState.WRAPPED },
+                nemStates = s.nemStates.map { if (it == NemState.WRAPPED) it else NemState.REMOVED },
                 peelingNemIndex = -1,
                 peelFrame = 0,
-                mustPeelThisTurn = true,
                 phase = RoundPhase.SPINNING,
                 spinToken = s.spinToken + 1,
                 spinProgress = 0f,
@@ -389,7 +383,7 @@ class GameViewModel : ViewModel() {
                 eventToken = s.eventToken + 1,
             )
         }
-        launchSpinAnimation(afterStatus = "Đã xoay lại mâm! Phải bóc nhé!")
+        launchSpinAnimation(afterStatus = "Đã xoay lại mâm!")
     }
 
     private fun launchSpinAnimation(afterStatus: String) {
@@ -431,7 +425,7 @@ class GameViewModel : ViewModel() {
         val state = _uiState.value
         val loserId = state.roundResult?.loserId
         val loserIndex = state.players.indexOfFirst { it.id == loserId }.takeIf { it >= 0 } ?: 0
-        val resetPlayers = state.players.map { it.copy(usedSkip = false, usedShuffle = false) }
+        val resetPlayers = state.players.map { it.copy(usedSkip = false) }
         val newHanoi = random.nextInt(6)
 
         _uiState.update { s ->
@@ -446,7 +440,6 @@ class GameViewModel : ViewModel() {
                 peelingNemIndex = -1,
                 peelFrame = 0,
                 pendingIsHanoi = false,
-                mustPeelThisTurn = false,
                 spinToken = s.spinToken + 1,
                 spinProgress = 0f,
                 statusBanner = "Đang xoay mâm nem…",

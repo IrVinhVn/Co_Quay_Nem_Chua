@@ -284,7 +284,7 @@ fun SetupScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Bóc theo vòng tròn: gặp nem Thanh Hóa an toàn, gặp nem Hà Nội chịu 1 thử thách vui!\nMỗi người có 1 lượt Nhường nem & 1 lượt Xoay lại mâm mỗi ván.",
+                    text = "Bóc theo vòng tròn: gặp nem Thanh Hóa an toàn, gặp nem Hà Nội chịu 1 thử thách vui!\nMỗi người được Nhường nem 1 lần mỗi ván (trừ cái cuối), Xoay lại mâm không giới hạn.",
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = NemOutlineInk,
                         lineHeight = 17.sp,
